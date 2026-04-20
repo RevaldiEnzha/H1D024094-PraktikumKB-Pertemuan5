@@ -1,20 +1,21 @@
 # Sistem Pakar Diagnosa Penyakit THT
+
 Program berbasis Python (console) yang menggunakan pendekatan **sistem pakar** untuk mendiagnosa kemungkinan penyakit THT (Telinga, Hidung, Tenggorokan) berdasarkan gejala yang diinputkan pengguna.
 
 ---
 
 ## Fitur
-- Mendeteksi **23 jenis penyakit** THT
-- Berbasis **mesin inferensi** menggunakan struktur data Dictionary dan Set
-- Menampilkan **saran penanganan** untuk setiap penyakit yang terdeteksi
-- Memiliki **validasi input** agar pengguna hanya bisa menjawab `y` atau `t`
-- Menangani kondisi ketika **gejala tidak cocok** dengan penyakit manapun
+
+- Mendeteksi 23 jenis penyakit THT
+- Berbasis mesin inferensi menggunakan struktur data Dictionary dan Set
+- Menampilkan saran penanganan untuk setiap penyakit yang terdeteksi
+- Memiliki validasi input agar pengguna hanya bisa menjawab `y` atau `t`
 
 ---
 
 ## Struktur Program
 
-### 1. Knowledge Base - `database_penyakit`
+### 1. Knowledge Base — `database_penyakit`
 ```python
 database_penyakit = {
     "Tonsilitis": {"G37", "G12", "G5", "G27", "G6", "G21"},
@@ -23,7 +24,7 @@ database_penyakit = {
 }
 ```
 
-Menyimpan **basis pengetahuan** sistem pakar dalam bentuk dictionary. Setiap key adalah nama penyakit, dan value-nya adalah `set` berisi kode-kode gejala yang **wajib semuanya ada** agar penyakit tersebut dapat terdeteksi. Penggunaan `set` memungkinkan pengecekan subset yang efisien saat proses inferensi berlangsung.
+Menyimpan basis pengetahuan sistem pakar dalam bentuk dictionary. Setiap key adalah nama penyakit, dan value-nya adalah `set` berisi kode-kode gejala yang wajib semuanya ada agar penyakit tersebut dapat terdeteksi. Penggunaan `set` memungkinkan pengecekan subset yang efisien saat proses inferensi berlangsung.
 
 ---
 
@@ -36,7 +37,7 @@ saran_penyakit = {
 }
 ```
 
-Menyimpan **saran penanganan** untuk setiap jenis penyakit. Key-nya selaras dengan `database_penyakit` sehingga saran bisa dipanggil langsung setelah penyakit berhasil diidentifikasi. Setiap saran dirancang untuk memberikan arahan pertama yang sesuai dengan tingkat urgensi penyakit.
+Menyimpan saran penanganan untuk setiap jenis penyakit. Key-nya selaras dengan `database_penyakit` sehingga saran bisa dipanggil langsung setelah penyakit berhasil diidentifikasi. Setiap saran dibuat untuk memberikan arahan pertama yang sesuai dengan penyakit.
 
 ---
 
@@ -49,7 +50,7 @@ semua_gejala = [
 ]
 ```
 
-Berisi **37 pertanyaan gejala** dalam format list of tuple `(kode_gejala, teks_pertanyaan)`. Kode gejala (G1–G37) berfungsi sebagai penghubung antara jawaban pengguna dengan aturan-aturan yang ada di `database_penyakit`. Pemisahan kode dan teks pertanyaan membuat basis pengetahuan lebih mudah dikelola dan diperluas.
+Berisi 37 pertanyaan gejala `(kode_gejala, teks_pertanyaan)`. Kode gejala menjadi penghubung antara jawaban pengguna dengan aturan penyakit yang ada pada database_penyakit. Dengan struktur ini, program dapat melakukan iterasi terhadap seluruh pertanyaan gejala.
 
 ---
 
@@ -67,7 +68,7 @@ def tanya_gejala(kode, pertanyaan):
             print("[!] Masukkan hanya 'y' untuk ya atau 't' untuk tidak.")
 ```
 
-Menampilkan pertanyaan satu per satu kepada pengguna dan memvalidasi inputnya dalam sebuah loop. Jika pengguna memasukkan karakter selain `y` atau `t`, program akan menampilkan pesan kesalahan dan meminta input ulang. Jika jawaban adalah `y`, kode gejala tersebut ditambahkan ke list `gejala_pasien` yang nantinya menjadi input utama untuk proses diagnosa.
+Menampilkan pertanyaan satu per satu kepada pengguna dan memvalidasi inputnya dalam sebuah loop. Jika pengguna memasukkan karakter selain `y` atau `t`, program akan menampilkan pesan kesalahan dan meminta input ulang. Jika jawaban adalah `y`, kode gejala tersebut ditambahkan ke list `gejala_pasien` yang nantinya menjadi input untuk proses diagnosa.
 
 ---
 
@@ -81,7 +82,8 @@ def diagnosa_penyakit(gejala):
     return hasil
 ```
 
-Ini adalah inti dari program. Fungsi ini mengiterasi seluruh aturan di `database_penyakit` dan membandingkannya dengan gejala yang dilaporkan pengguna. Metode `.issubset()` memastikan bahwa **semua gejala yang disyaratkan** untuk suatu penyakit harus terpenuhi agar penyakit itu terdeteksi. Fungsi ini juga dapat mendeteksi **lebih dari satu penyakit sekaligus** jika gejala yang ada memenuhi syarat beberapa penyakit.
+Ini adalah inti dari program. Fungsi diagnosa_penyakit() bekerja dengan membandingkan gejala yang dimasukkan oleh pengguna dengan setiap aturan penyakit yang terdapat di database_penyakit. Program akan memeriksa satu per satu penyakit beserta daftar gejala yang menjadi syaratnya. Metode .issubset() digunakan untuk mengecek apakah semua gejala suatu penyakit terdapat di dalam daftar gejala yang dialami pengguna. Jika semua syarat tersebut terpenuhi, maka penyakit tersebut dianggap cocok dan dimasukkan ke dalam daftar hasil diagnosa.
+Karena program memeriksa semua penyakit yang ada di basis pengetahuan, sistem ini juga memungkinkan lebih dari satu penyakit terdeteksi apabila gejala yang dimasukkan pengguna memenuhi beberapa aturan sekaligus. Hasil akhir dari fungsi ini adalah list penyakit yang kemungkinan sesuai dengan gejala yang diberikan pengguna, yang kemudian akan ditampilkan pada bagian hasil diagnosa.
 
 ---
 
@@ -98,7 +100,7 @@ def tampilkan_hasil(gejala):
         print("Tidak terdeteksi penyakit spesifik dari gejala Anda.")
 ```
 
-Menampilkan hasil diagnosa ke layar. Fungsi ini terlebih dahulu memeriksa apakah pengguna benar-benar memasukkan gejala. Jika ada penyakit yang terdeteksi, program mencetak nama penyakit beserta sarannya secara berurutan. Jika tidak ada yang cocok, program menampilkan pesan bahwa tidak ada penyakit spesifik yang dapat diidentifikasi.
+Menampilkan hasil diagnosa ke layar. Fungsi ini memeriksa dahulu apakah pengguna benar-benar memasukkan gejala. Jika ada penyakit yang terdeteksi, program mencetak nama penyakit beserta sarannya. Jika tidak ada yang cocok, program menampilkan pesan bahwa tidak ada penyakit yang diidentifikasi.
 
 ---
 
@@ -114,7 +116,7 @@ def main():
     tampilkan_hasil(gejala_pasien)
 ```
 
-Titik masuk program. Menampilkan judul, lalu mengiterasi seluruh daftar gejala dan memanggil `tanya_gejala()` untuk setiap itemnya. Setelah semua pertanyaan dijawab, `tampilkan_hasil()` dipanggil untuk memproses dan menampilkan hasil diagnosa.
+Menampilkan judul, lalu mengiterasi seluruh daftar gejala dan memanggil fungsi `tanya_gejala()` untuk setiap itemnya. Setelah semua pertanyaan dijawab, fungsi `tampilkan_hasil()` dipanggil untuk memproses dan menampilkan hasil diagnosa.
 
 ---
 
@@ -180,10 +182,5 @@ Saran: Istirahatkan suara sebanyak mungkin dan hindari berbisik.
 ---
 
 ## Requirement
-
 - Python 3.x
 - Tidak memerlukan library tambahan (hanya menggunakan built-in Python)
-
----
-
-> **Disclaimer:** Program ini hanya sebagai alat bantu dan **bukan pengganti diagnosa medis profesional**. Selalu konsultasikan kondisi kesehatan Anda kepada dokter atau tenaga medis yang berkompeten.
